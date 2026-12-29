@@ -11,6 +11,14 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.text.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceTheme
+import androidx.glance.background
+import androidx.glance.layout.padding
+import androidx.glance.text.FontWeight
+import androidx.glance.text.TextStyle
+import java.util.Locale
 
 class StockAppWidget : GlanceAppWidget() {
 
@@ -18,8 +26,16 @@ class StockAppWidget : GlanceAppWidget() {
         context: Context,
         id: GlanceId
     ) {
+        if (PriceDataRepo.priceData.value.price == 0f) {
+            PriceDataRepo.updatePrice()
+        }
+
+        PriceDataRepo.startUpdates(context)
+
         provideContent {
-            GlanceContent()
+            GlanceTheme {
+                GlanceContent()
+            }
         }
     }
 
@@ -28,10 +44,52 @@ class StockAppWidget : GlanceAppWidget() {
         val priceData by PriceDataRepo.priceData.collectAsState()
 
         Column(
-            modifier = GlanceModifier.fillMaxSize()
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(GlanceTheme.colors.widgetBackground)
+                .padding(8.dp)
         ) {
-            Text(text = priceData.ticker)
-            Text(text = priceData.price.toString())
+            StockDisplay(priceData)
         }
     }
+
+    @Composable
+    fun StockDisplay(data: PriceData) {
+
+        val changeColor = if (data.change >= 0f) {
+            GlanceTheme.colors.primary
+        } else {
+            GlanceTheme.colors.error
+        }
+
+        Column {
+            Text(
+                text = data.ticker,
+                style = TextStyle(
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GlanceTheme.colors.onSurface
+                )
+            )
+
+            Text(
+                text = String.format(Locale.US, "\$%.2f", data.price),
+                style = TextStyle(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GlanceTheme.colors.onSurface
+                )
+            )
+
+            Text(
+                text = String.format(Locale.US, "%+.2f%%", data.change),
+                style = TextStyle(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = changeColor
+                )
+            )
+        }
+    }
+
 }
