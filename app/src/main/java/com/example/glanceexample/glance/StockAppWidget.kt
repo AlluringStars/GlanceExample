@@ -19,8 +19,25 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 import java.util.Locale
+import androidx.compose.ui.unit.DpSize
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.layout.Alignment
+import com.example.glanceexample.R
 
 class StockAppWidget : GlanceAppWidget() {
+
+    companion object {
+        private val smallMode = DpSize(100.dp, 80.dp)
+        private val mediumMode = DpSize(120.dp, 120.dp)
+    }
+
+    override val sizeMode: SizeMode = SizeMode.Responsive(
+        setOf(smallMode, mediumMode)
+    )
 
     override suspend fun provideGlance(
         context: Context,
@@ -42,52 +59,83 @@ class StockAppWidget : GlanceAppWidget() {
     @Composable
     fun GlanceContent() {
         val priceData by PriceDataRepo.priceData.collectAsState()
+        val size = LocalSize.current
 
-        Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(GlanceTheme.colors.widgetBackground)
-                .padding(8.dp)
-        ) {
-            StockDisplay(priceData)
+        when (size) {
+            mediumMode -> Medium(priceData)
+            else -> Small(priceData)
         }
     }
 
     @Composable
-    fun StockDisplay(data: PriceData) {
-
-        val changeColor = if (data.change >= 0f) {
+    private fun StockDisplay(data: PriceData) {
+        val color = if (data.change >= 0f) {
             GlanceTheme.colors.primary
         } else {
             GlanceTheme.colors.error
         }
 
-        Column {
-            Text(
-                text = data.ticker,
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GlanceTheme.colors.onSurface
-                )
-            )
+        val textStyle = TextStyle(
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
 
-            Text(
-                text = String.format(Locale.US, "\$%.2f", data.price),
-                style = TextStyle(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GlanceTheme.colors.onSurface
-                )
+        Text(
+            text = data.ticker,
+            style = TextStyle(
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
             )
+        )
 
-            Text(
-                text = String.format(Locale.US, "%+.2f%%", data.change),
-                style = TextStyle(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = changeColor
-                )
+        Text(
+            text = String.format(Locale.getDefault(), "%.2f", data.price),
+            style = textStyle
+        )
+
+        Text(
+            text = String.format(Locale.getDefault(), "%.2f %%", data.change),
+            style = textStyle
+        )
+    }
+
+    @Composable
+    private fun Small(data: PriceData) {
+        Column(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(GlanceTheme.colors.background)
+                .padding(8.dp)
+        ) {
+            StockDisplay(data)
+        }
+    }
+
+    @Composable
+    private fun Medium(data: PriceData) {
+        Column(
+            horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .cornerRadius(15.dp)
+                .background(GlanceTheme.colors.background)
+                .padding(8.dp)
+        ) {
+            StockDisplay(data)
+
+            Image(
+                provider = ImageProvider(
+                    if (data.change > 0) {
+                        R.drawable.up_arrow
+                    } else {
+                        R.drawable.down_arrow
+                    }
+                ),
+                contentDescription = "Arrow Image",
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .padding(20.dp)
             )
         }
     }
