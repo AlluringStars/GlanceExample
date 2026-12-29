@@ -9,6 +9,8 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.text.Text
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 class StockAppWidget : GlanceAppWidget() {
 
@@ -23,10 +25,13 @@ class StockAppWidget : GlanceAppWidget() {
 
     @Composable
     fun GlanceContent() {
+        val priceData by PriceDataRepo.priceData.collectAsState()
+
         Column(
             modifier = GlanceModifier.fillMaxSize()
         ) {
-            Text(text = "Demo")
+            Text(text = priceData.ticker)
+            Text(text = priceData.price.toString())
         }
     }
 }

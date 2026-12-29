@@ -11,5 +11,12 @@ class StockAppWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         PriceDataRepo.updatePrice()
+        PriceDataRepo.startUpdates(context)
     }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        PriceDataRepo.stopUpdates()
+    }
+
 }
