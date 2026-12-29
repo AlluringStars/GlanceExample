@@ -27,6 +27,11 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.layout.Alignment
 import com.example.glanceexample.R
+import androidx.glance.action.clickable
+import androidx.glance.action.ActionParameters
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.updateAll
 
 class StockAppWidget : GlanceAppWidget() {
 
@@ -104,6 +109,7 @@ class StockAppWidget : GlanceAppWidget() {
     private fun Small(data: PriceData) {
         Column(
             modifier = GlanceModifier
+                .clickable(actionRunCallback<RefreshPriceAction>())
                 .fillMaxSize()
                 .background(GlanceTheme.colors.background)
                 .padding(8.dp)
@@ -117,6 +123,7 @@ class StockAppWidget : GlanceAppWidget() {
         Column(
             horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
             modifier = GlanceModifier
+                .clickable(actionRunCallback<RefreshPriceAction>())
                 .fillMaxSize()
                 .cornerRadius(15.dp)
                 .background(GlanceTheme.colors.background)
@@ -140,4 +147,16 @@ class StockAppWidget : GlanceAppWidget() {
         }
     }
 
+}
+
+class RefreshPriceAction : ActionCallback {
+
+    override suspend fun onAction(
+        context: Context,
+        glanceId: GlanceId,
+        parameters: ActionParameters
+    ) {
+        PriceDataRepo.updatePrice()
+        StockAppWidget().updateAll(context)
+    }
 }
